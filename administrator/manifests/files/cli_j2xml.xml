@@ -7,7 +7,7 @@
   <authorUrl>www.eshiol.it</authorUrl>
   <copyright><![CDATA[(C) 2010 - 2023 Helios Ciancio <info (at) eshiol (dot) it> (https://www.eshiol.it). All Rights Reserved.]]></copyright>
   <license>GNU/GPL v3</license>
-  <version>3.10.233-beta2-local</version>
+  <version>3.10.233-beta2-livebuzz</version>
   <description>CLI_J2XML_XML_DESCRIPTION</description>
   <fileset>
     <files>
