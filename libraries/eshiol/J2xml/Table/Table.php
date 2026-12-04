@@ -397,6 +397,17 @@ class Table extends \JTable
 		$data['checked_out'] = 0;
 		$data['checked_out_time'] = $nullDate;
 
+		if (is_array($data))
+		{
+			foreach (array('created_by_alias', 'notes') as $field)
+			{
+				if (array_key_exists($field, $data) && ($data[$field] === null || $data[$field] === ''))
+				{
+					$data[$field] = '';
+				}
+			}
+		}
+
 		if (isset($data['catid']))
 		{
 			$data['catid'] = self::getCategoryId($data['catid'], $params->get('extension'), $params->get($params->get('extension') . 'category_default'));
@@ -833,6 +844,14 @@ class Table extends \JTable
 					{
 						$out = $v;
 					}
+				}
+				elseif ($a)
+				{
+					$out['value'] = '';
+				}
+				else
+				{
+					$out = '';
 				}
 			}
 			else
