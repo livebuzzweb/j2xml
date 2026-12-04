@@ -82,6 +82,19 @@ class Module extends \eshiol\J2XML\Table\Table
 		$fragment = $doc->createDocumentFragment();
 		$fragment->appendXML($item->toXML());
 		$doc->documentElement->appendChild($fragment);
+
+		if (!empty($options['images']) && !empty($item->content))
+		{
+			preg_match_all(self::IMAGE_MATCH_STRING, $item->content, $matches, PREG_PATTERN_ORDER);
+
+			foreach ($matches[1] as $image)
+			{
+				if ($image !== '')
+				{
+					Image::export($image, $xml, $options);
+				}
+			}
+		}
 	}
 
 	/**
