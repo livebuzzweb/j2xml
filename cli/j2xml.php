@@ -122,21 +122,12 @@ class J2xmlCli extends JApplicationCli
 			exit(1);
 		}
 
-		JLog::addLogger(array('text_file' => 'j2xml.php', 'extension' => 'com_j2xml'), JLog::ALL, array('lib_j2xml','cli_j2xml'));
+		JLog::addLogger(array('text_file' => 'j2xml.php', 'extension' => 'com_j2xml'), JLog::ALL & ~JLog::DEBUG, array('lib_j2xml','cli_j2xml'));
 		JLog::addLogger(array('logger' => 'echo', 'extension' => 'com_j2xml'), JLog::ALL & ~JLog::DEBUG, array('lib_j2xml','cli_j2xml'));
 
-		if (!($data = implode(gzfile($filename))))
-		{
-			$data = file_get_contents($filename);
-		}
-
-		if (!mb_detect_encoding($data, 'UTF-8'))
-		{
-			$data = mb_convert_encoding($data, 'UTF-8');
-		}
-
-		libxml_use_internal_errors(true);
-		$xml = simplexml_load_string($data);
+		require_once JPATH_LIBRARIES . '/eshiol/J2xml/ImportDocument.php';
+		$data = \eshiol\J2xml\ImportDocument::read($filename);
+		$xml = \eshiol\J2xml\ImportDocument::parse($data);
 		if (!$xml)
 		{
 			$errors = libxml_get_errors();

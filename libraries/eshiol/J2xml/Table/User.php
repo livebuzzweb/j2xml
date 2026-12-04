@@ -186,9 +186,9 @@ class User extends Table
 	{
 		\JLog::add(new \JLogEntry(__METHOD__, \JLog::DEBUG, 'com_j2xml'));
 
-		$import_users = $params->get('users', 1);
+		$import_users = $params->get('users', 0);
 		$import_superusers = $params->get('superusers', 0);
-		if (!$import_users)
+		if (!$import_users || !\JFactory::getUser()->authorise('core.admin'))
 			return;
 
 		$keepId = $params->get('keep_user_id', '0');
@@ -243,27 +243,18 @@ class User extends Table
 				unset($data['grouplist']);
 			}
 
-			if (!$import_superusers && isset($data['groups']) && in_array(8, $data['groups']))
+			foreach ($data['groups'] ?? array() as $group)
 			{
-				\JLog::add(new \JLogEntry(\JText::sprintf('LIB_J2XML_MSG_USER_SKIPPED', $data['name']), \JLog::NOTICE, 'lib_j2xml'));
-				continue;
+				if (!$import_superusers && \Joomla\CMS\Access\Access::checkGroup((int) $group, 'core.admin'))
+				{
+					continue 2;
+				}
 			}
 
-			if (isset($data['password']))
-			{
-				$data['password_crypted'] = $data['password'];
-				$data['password2'] = $data['password'] = \JText::_('LIB_J2XML_PASSWORD_NOT_AVAILABLE');
-			}
-			elseif (isset($data['password_clear']))
-			{
-				$data['password'] = $data['password2'] = $data['password_clear'];
-			}
-			else
-			{
-				$data['password'] = $data['password2'] = \JUserHelper::genRandomPassword();
-			}
+			unset($data['password'], $data['password2'], $data['password_clear'], $data['password_crypted'],
+				$data['otpKey'], $data['otep'], $data['activation'], $data['authProvider']);
 
-			$userId = $data['id'];
+			$userId = (int) ($data['id'] ?? 0);
 			unset($data['id']);
 
 			$data['id'] = $db->setQuery(
@@ -275,8 +266,22 @@ class User extends Table
 
 			if (!$data['id'] || ($import_users == 2))
 			{
+				if ($data['id'] && \JFactory::getUser((int) $data['id'])->authorise('core.admin'))
+				{
+					continue;
+				}
+				if (!$data['id'])
+				{
+					$data['password'] = $data['password2'] = \JUserHelper::genRandomPassword();
+					$data['requireReset'] = 1;
+				}
+
 				$user = new $userModel();
-				$result = $user->save($data);
+				if (!$user->save($data))
+				{
+					\JLog::add('Could not save an imported user.', \JLog::WARNING, 'lib_j2xml');
+					continue;
+				}
 
 				$id = $db->setQuery(
 						$db->getQuery(true)
@@ -300,17 +305,7 @@ class User extends Table
 						\JLog::add(new \JLogEntry(\JText::sprintf('LIB_J2XML_MSG_USER_IMPORTED', $data['name']), \JLog::INFO, 'lib_j2xml'));
 					}
 
-					if (isset($data['password_crypted']))
-					{
-						// set password
-						$query = $db->getQuery(true)
-							->update('#__users')
-							->set($db->quoteName('password') . ' = ' . $db->quote($data['password_crypted']))
-							->where($db->quoteName('id') . ' = ' . $id);
-						$db->setQuery($query)->execute();
-					}
-
-					if (($userId != $id) && ($keepId == 1))
+					if (($userId != $id) && ($keepId == 1) && $userId > 0)
 					{
 						$id = $user->getState('user.id');
 						$query = $db->getQuery(true)
@@ -473,6 +468,17 @@ class User extends Table
 	{
 		\JLog::add(new \JLogEntry(__METHOD__, \JLog::DEBUG, 'com_j2xml'));
 
+		if (!\JFactory::getUser()->authorise('core.admin') || !\JSession::checkToken('post'))
+		{
+			return;
+		}
+		$form = \JFactory::getApplication()->input->post->get('jform', array(), 'array');
+		if (!in_array($form['confirm_user_export'] ?? null, array(1, '1'), true))
+		{
+			return;
+		}
+
+		$id = (int) $id;
 		if ($xml->xpath("//j2xml/user/id[text() = '" . $id . "']"))
 		{
 			return;
@@ -486,12 +492,8 @@ class User extends Table
 			return;
 		}
 
-		if (isset($options['password']) && ($options['password'] == 0))
-		{
-			array_push($item->_excluded, 'password');
-			array_push($item->_excluded, 'otpKey');
-			array_push($item->_excluded, 'otep');
-		}
+		$item->_excluded = array_merge($item->_excluded,
+			array('password', 'otpKey', 'otep', 'activation', 'authProvider'));
 
 		$doc = dom_import_simplexml($xml)->ownerDocument;
 		$fragment = $doc->createDocumentFragment();

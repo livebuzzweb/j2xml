@@ -190,10 +190,8 @@ class Contact extends Table
 				$db->quoteName('asso1.id') . ' = ' . (int) $id,
 				$db->quoteName('asso1.context') . ' = ' . $db->quote('com_contact.item'),
 				$db->quoteName('asso2.id') . ' <> ' . (int) $id));
-		\JLog::add(new \JLogEntry($query, \JLog::DEBUG, 'lib_j2xml'));
 
 		$ids_contact = $db->setQuery($query)->loadColumn();
-		\JLog::add(new \JLogEntry(print_r($ids_contact, true), \JLog::DEBUG, 'lib_j2xml'));
 		foreach ($ids_contact as $id_contact)
 		{
 			Contact::export($id_contact, $xml, $options);
@@ -240,7 +238,6 @@ class Contact extends Table
 		foreach ($xml->xpath("//j2xml/contact[not(alias = '')]") as $record)
 		{
 			self::prepareData($record, $data, $params);
-			\JLog::add(new \JLogEntry(print_r($data, true), \JLog::DEBUG, 'com_j2xml'));
 
 			$contactId = $data['id'];
 			unset($data['id']);

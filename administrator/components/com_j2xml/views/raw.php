@@ -65,7 +65,19 @@ class J2xmlView extends JViewLegacy
 
 		parent::__construct($config);
 
+		if (!JSession::checkToken('post') || !JFactory::getUser()->authorise('core.admin'))
+		{
+			throw new RuntimeException(JText::_('JERROR_ALERTNOAUTHOR'), 403);
+		}
+
 		$jform = JFactory::getApplication()->input->post->get('jform', array(), 'array');
+
+		if (($this instanceof J2xmlViewUsers || !empty($jform['export_users'])) &&
+			!in_array($jform['confirm_user_export'] ?? null, array(1, '1'), true))
+		{
+			throw new RuntimeException(JText::_('COM_J2XML_CONFIRM_USER_EXPORT'), 400);
+		}
+
 
 		$this->ids = explode(",", $jform['cid']);
 		unset($jform['cid']);
@@ -96,6 +108,7 @@ class J2xmlView extends JViewLegacy
 
 		$j2xml = new Exporter();
 		$get_xml = strtolower(str_replace('J2xmlView', '', get_class($this)));
+		JLog::add('Export started for ' . $get_xml . '.', JLog::DEBUG, 'com_j2xml_diagnostics');
 		$j2xml->$get_xml($this->ids, $xml, $params);
 
 		$out = 'j2xml' . str_replace('.', '', Version::$DOCVERSION) . JFactory::getDate()->format("YmdHis");

@@ -64,7 +64,6 @@ class Module extends \eshiol\J2XML\Table\Table
 	{
 		\JLog::add(new \JLogEntry(__METHOD__, \JLog::DEBUG, 'lib_j2xml'));
 		\JLog::add(new \JLogEntry('id: ' . $id, \JLog::DEBUG, 'lib_j2xml'));
-		\JLog::add(new \JLogEntry('options: ' . print_r($options, true), \JLog::DEBUG, 'lib_j2xml'));
 
 		$db = \JFactory::getDbo();
 		$item = new Module($db);
@@ -122,7 +121,6 @@ class Module extends \eshiol\J2XML\Table\Table
 				->from($db->qn('#__modules'))
 				->where($db->qn('module') . ' = ' . $db->q($data['module']))
 				->where($db->qn('title') . ' = ' . $db->q($data['title']));
-			\JLog::add(new \JLogEntry($query, \JLog::DEBUG, 'lib_j2xml'));
 			$module = $db->setQuery($query)->loadObject();
 
 			if (!$module || ($import_modules == 2))
@@ -138,7 +136,6 @@ class Module extends \eshiol\J2XML\Table\Table
 					$data['id'] = $module->id;
 					$table->load($data['id']);
 				}
-				\JLog::add(new \JLogEntry('bind: ' . print_r($data, true), \JLog::DEBUG, 'lib_j2xml'));
 
 				// Trigger the onContentBeforeSave event.
 				$table->bind($data);
@@ -176,12 +173,10 @@ class Module extends \eshiol\J2XML\Table\Table
 						}
 						try
 						{
-							\JLog::add(new \JLogEntry($query, \JLog::DEBUG, 'lib_j2xml'));
 							$db->setQuery($query)->execute();
 						}
 						catch(\Exception $ex)
 						{
-							\JLog::add(new \JLogEntry($query, \JLog::ERROR, 'lib_j2xml'));
 						}
 					}
 					\JLog::add(new \JLogEntry(\JText::sprintf('LIB_J2XML_MSG_MODULE_IMPORTED', $table->title), \JLog::INFO, 'lib_j2xml'));

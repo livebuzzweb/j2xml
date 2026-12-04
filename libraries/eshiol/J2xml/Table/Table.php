@@ -713,7 +713,7 @@ class Table extends \JTable
 				$query = $db->getQuery(true)
 					->select($db->quoteName('id'))
 					->from($db->quoteName('#__categories'))
-					->where($db->quoteName('id') . ' = ' . $defaultCategoryId)
+					->where($db->quoteName('id') . ' = ' . (int) $defaultCategoryId)
 					->where($db->quoteName('extension') . ' = ' . $db->quote($extension));
 				$categoryId = $db->setQuery($query)->loadResult();
 			}
@@ -1012,7 +1012,6 @@ class Table extends \JTable
 		\JLog::add(new \JLogEntry(__METHOD__, \JLog::DEBUG, 'com_j2xml'));
 		\JLog::add(new \JLogEntry($id, \JLog::DEBUG, 'com_j2xml'));
 		\JLog::add(new \JLogEntry($language, \JLog::DEBUG, 'com_j2xml'));
-		\JLog::add(new \JLogEntry(print_r($associations, true), \JLog::DEBUG, 'com_j2xml'));
 		\JLog::add(new \JLogEntry($context, \JLog::DEBUG, 'com_j2xml'));
 
 		if (empty($associations))
@@ -1033,7 +1032,7 @@ class Table extends \JTable
 			{
 				$params = new \JRegistry(\JPluginHelper::getPlugin('system', 'languagefilter')->params);
 
-				$isEnabled  = (boolean) $params->get('item_associations', true);
+				$isEnabled  = (bool) $params->get('item_associations', true);
 			}
 			else
 			{
@@ -1153,7 +1152,6 @@ class Table extends \JTable
 				->where($db->quoteName('cc.extension') . ' = ' . $db->quote('com_contact'))
 				->where($db->quoteName('c.alias') . ' = ' . $db->quote(substr($contact, $i + 1)))
 				->where($db->quoteName('cc.path') . ' = ' . $db->quote(substr($contact, 0, $i)));
-			\JLog::add(new \JLogEntry($query, \JLog::DEBUG, 'com_j2xml'));
 			$contactId = $db->setQuery($query)->loadResult();
 			if (!$contactId)
 			{

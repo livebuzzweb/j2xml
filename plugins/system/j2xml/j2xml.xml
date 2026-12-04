@@ -8,7 +8,7 @@
 	<creationDate>2026-07-13</creationDate>
 	<copyright><![CDATA[(C) 2010 - 2023 Helios Ciancio. All Rights Reserved.]]></copyright>
 	<license>http://www.gnu.org/licenses/gpl-3.0.html GNU/GPL v3</license>
-	<version>3.10.233-beta3-livebuzz</version>
+	<version>3.10.233-beta4-livebuzz</version>
 	<files>
 		<filename plugin="j2xml">j2xml.php</filename>
 		<filename>install.mysql.sql</filename>
@@ -31,15 +31,6 @@
 	<config>
 		<fields name="params">
 			<fieldset name="debug" label="PLG_SYSTEM_J2XML_DEBUG_SYSTEM_LABEL">
-				<field name="debug" type="list" default="" filter="integer"
-					description="PLG_SYSTEM_J2XML_DEBUG_SYSTEM_DESC" label="PLG_SYSTEM_J2XML_DEBUG_SYSTEM_LABEL">
-					<option value="">JGLOBAL_USE_GLOBAL</option>
-					<option value="1">JYES</option>
-					<option value="0">JNO</option>
-				</field>
-				<field name="log" type="text" label="PLG_SYSTEM_J2XML_DEBUG_FILENAME_LABEL"
-					description="PLG_SYSTEM_J2XML_DEBUG_FILENAME_DESC" default="eshiol.log.php"
-					showon="debug:1" />
 			</fieldset>
 		</fields>
 	</config>

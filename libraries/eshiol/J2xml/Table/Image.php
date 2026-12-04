@@ -55,34 +55,69 @@ class Image
 			return;
 		}
 
+		$total = 0;
 		foreach ($xml->img as $image)
 		{
-			$src = JPATH_SITE . '/' . urldecode(html_entity_decode($image['src'], ENT_QUOTES, 'UTF-8'));
-			$data = $image;
-			if (!\JFile::exists($src) || ($import_images == 2))
+			$path = self::mediaPath((string) $image['src'], true);
+			$encoded = (string) $image;
+			if ($path === null || strlen($encoded) > self::MAX_IMAGE_BYTES * 4 / 3 + 4)
 			{
-				// many thx to Stefanos Tzigiannis
-				$folder = dirname($src);
-				if (!\JFolder::exists($folder))
+				\JLog::add('Skipped invalid or oversized image.', \JLog::WARNING, 'lib_j2xml');
+				continue;
+			}
+
+			$data = base64_decode($encoded, true);
+			if ($data === false || !self::isImage($path, $data))
+			{
+				\JLog::add('Skipped invalid image data.', \JLog::WARNING, 'lib_j2xml');
+				continue;
+			}
+			$total += strlen($data);
+			if ($total > self::MAX_TOTAL_BYTES)
+			{
+				\JLog::add('Stopped image import at the total size limit.', \JLog::WARNING, 'lib_j2xml');
+				break;
+			}
+
+			$overwrite = (int) $import_images === 2 && \JFactory::getUser()->authorise('core.admin');
+			if (is_file($path) && !$overwrite)
+			{
+				continue;
+			}
+
+			// many thx to Stefanos Tzigiannis
+			$folder = dirname($path);
+			if ((!is_dir($folder) && !@mkdir($folder, 0755, true)) ||
+				self::mediaPath((string) $image['src'], false, true) !== $path)
+			{
+				\JLog::add('Could not prepare the image destination.', \JLog::WARNING, 'lib_j2xml');
+				continue;
+			}
+
+			// Publish the completed file atomically. A hard link cannot overwrite an existing file.
+			$temporary = tempnam($folder, '.j2xml-');
+			if ($temporary === false || dirname($temporary) !== $folder)
+			{
+				if ($temporary !== false)
 				{
-					if (\JFolder::create($folder))
-					{
-						\JLog::add(
-								new \JLogEntry(\JText::sprintf('LIB_J2XML_MSG_FOLDER_WAS_SUCCESSFULLY_CREATED', $folder), \JLog::INFO, 'lib_j2xml'));
-					}
-					else
-					{
-						\JLog::add(new \JLogEntry(\JText::sprintf('LIB_J2XML_MSG_ERROR_CREATING_FOLDER', $folder), \JLog::ERROR, 'lib_j2xml'));
-						break;
-					}
+					unlink($temporary);
 				}
-				if (\JFile::write($src, base64_decode($data)))
+				continue;
+			}
+			try
+			{
+				if (file_put_contents($temporary, $data) !== strlen($data) ||
+					!chmod($temporary, 0644) ||
+					!($overwrite ? @rename($temporary, $path) : @link($temporary, $path)))
 				{
-					\JLog::add(new \JLogEntry(\JText::sprintf('LIB_J2XML_MSG_IMAGE_IMPORTED', $image['src']), \JLog::INFO, 'lib_j2xml'));
+					\JLog::add('Could not write an imported image.', \JLog::WARNING, 'lib_j2xml');
 				}
-				else
+			}
+			finally
+			{
+				if (is_file($temporary))
 				{
-					\JLog::add(new \JLogEntry(\JText::sprintf('LIB_J2XML_MSG_IMAGE_NOT_IMPORTED', $image['src'], \JText::_('LIB_J2XML_MSG_UNKNOWN_ERROR')), \JLog::ERROR, 'lib_j2xml'));
+					unlink($temporary);
 				}
 			}
 		}
@@ -106,21 +141,103 @@ class Image
 	public static function export ($image, &$xml, $options)
 	{
 		\JLog::add(new \JLogEntry(__METHOD__, \JLog::DEBUG, 'com_j2xml'));
-		\JLog::add(new \JLogEntry($image, \JLog::DEBUG, 'com_j2xml'));
-
 		// Joomla 4
-		$image = strtok($image, '#');
-
-		if ($xml->xpath("//j2xml/img[@src = '" . htmlentities($image, ENT_QUOTES, "UTF-8") . "']"))
+		$image = explode('#', (string) $image, 2)[0];
+		$path = self::mediaPath($image);
+		if ($path === null || !is_file($path))
 		{
 			return;
 		}
 
-		$file_path = JPATH_SITE . '/' . urldecode($image);
-		if (\JFile::exists($file_path))
+		$src = htmlentities($image, ENT_QUOTES, 'UTF-8');
+		$encodedBytes = 0;
+		foreach ($xml->img as $existing)
 		{
-			$img = $xml->addChild('img', base64_encode(file_get_contents($file_path)));
-			$img->addAttribute('src', htmlentities($image, ENT_QUOTES, "UTF-8"));
+			if ((string) $existing['src'] === $src)
+			{
+				return;
+			}
+			$encodedBytes += strlen((string) $existing);
 		}
+
+		$data = file_get_contents($path, false, null, 0, self::MAX_IMAGE_BYTES + 1);
+		if ($data !== false && self::isImage($path, $data))
+		{
+			$encoded = base64_encode($data);
+			if ($encodedBytes + strlen($encoded) > self::MAX_TOTAL_BYTES * 4 / 3)
+			{
+				throw new \RuntimeException('Image export exceeds the 40 MiB total image limit.');
+			}
+			$img = $xml->addChild('img', $encoded);
+			$img->addAttribute('src', $src);
+		}
+	}
+
+	private const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+	private const MAX_TOTAL_BYTES = 40 * 1024 * 1024;
+	private const IMAGE_TYPES = array(
+		'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png',
+		'gif' => 'image/gif', 'webp' => 'image/webp', 'avif' => 'image/avif',
+	);
+
+	private static function mediaPath($reference, $allowMissingParents = false, $allowMissingFile = false)
+	{
+		$path = rawurldecode(html_entity_decode($reference, ENT_QUOTES, 'UTF-8'));
+		$parts = explode('/', $path);
+		$media = trim(\JComponentHelper::getParams('com_media')->get('image_path', 'images'), '/');
+		if ($media === '' || strpos($path, $media . '/') !== 0)
+		{
+			return null;
+		}
+
+		$file = end($parts);
+		$extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+		if (!isset(self::IMAGE_TYPES[$extension]) ||
+			preg_match('/\.(?:php\d*|phtml|pht|phar|cgi|pl|shtml|asp[x]?|jsp)(?:\.|$)/i', $file))
+		{
+			return null;
+		}
+
+		$current = realpath(JPATH_SITE);
+		if ($current === false)
+		{
+			return null;
+		}
+		$last = count($parts) - 1;
+		foreach ($parts as $index => $part)
+		{
+			if ($part === '' || $part[0] === '.' || trim($part) !== $part ||
+				strpbrk($part, "\\:%?#") !== false || preg_match('/[\x00-\x1f\x7f]/', $part))
+			{
+				return null;
+			}
+
+			$current .= DIRECTORY_SEPARATOR . $part;
+			clearstatcache(true, $current);
+			if (is_link($current))
+			{
+				return null;
+			}
+			if ($index < $last && !is_dir($current) &&
+				(!$allowMissingParents || file_exists($current)))
+			{
+				return null;
+			}
+		}
+
+		return is_file($current) || (($allowMissingParents || $allowMissingFile) && !file_exists($current))
+			? $current : null;
+	}
+
+	private static function isImage($path, $data)
+	{
+		if (strlen($data) > self::MAX_IMAGE_BYTES)
+		{
+			return false;
+		}
+		$info = @getimagesizefromstring($data);
+		$extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+		return $info !== false && $info['mime'] === self::IMAGE_TYPES[$extension];
 	}
 }

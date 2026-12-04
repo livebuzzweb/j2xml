@@ -109,4 +109,5 @@ EOL
 			onclick="this.form.submit();window.top.setTimeout('window.parent.jQuery(\'#j2xmlExportModal\').modal(\'hide\')', 700);">
 		<?php endif; **/ ?>
 	</button>
+	<?php echo JHtml::_('form.token'); ?>
 </form>

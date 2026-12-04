@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <extension type="package" method="upgrade">
-	<name>J2XML 3.10.233-beta3-livebuzz</name>
+	<name>J2XML 3.10.233-beta4-livebuzz</name>
 	<packagename>j2xml</packagename>
-	<description><![CDATA[J2XML 3.10.233-beta3-livebuzz the ultimate solution to share content for Joomla! 3.x & 4.x]]></description>
+	<description><![CDATA[J2XML 3.10.233-beta4-livebuzz the ultimate solution to share content for Joomla! 3.x & 4.x]]></description>
 
 	<author>Helios Ciancio</author>
 	<authorEmail>info (at) eshiol (dot) it</authorEmail>
@@ -10,19 +10,18 @@
 	<creationDate>2026-07-13</creationDate>
 	<copyright><![CDATA[(C) 2010 - 2023 Helios Ciancio. All Rights Reserved.]]></copyright>
 	<license>http://www.gnu.org/licenses/gpl-3.0.html GNU/GPL v3</license>
-	<version>3.10.233-beta3-livebuzz</version>
+	<version>3.10.233-beta4-livebuzz</version>
 
 	<url>https://www.eshiol.it</url>
 	<packager>Helios Ciancio</packager>
 	<packagerurl>https://www.eshiol.it/</packagerurl>
 	<files>
-		<folder type="component" id="j2xml">com_j2xml.zip</folder>
-		<folder type="library" id="j2xml">lib_eshiol_J2xml.zip</folder>
-		<folder type="plugin" id="j2xml" group="system">plg_system_j2xml.zip</folder>
-		<folder type="library" id="phpxmlrpc">lib_eshiol_phpxmlrpc.zip</folder>
-		<folder type="plugin" id="basicauth" group="system">plg_system_basicauth.zip</folder>
+		<file type="component" id="j2xml">com_j2xml.zip</file>
+		<file type="library" id="j2xml">lib_eshiol_J2xml.zip</file>
+		<file type="plugin" id="j2xml" group="system">plg_system_j2xml.zip</file>
+		<file type="plugin" id="basicauth" group="system">plg_system_basicauth.zip</file>
 		<!--
-		<folder type="file" id="j2xml">cli_j2xml.zip</folder>
+		<file type="file" id="j2xml">cli_j2xml.zip</file>
 		-->
 	</files>
 </extension>

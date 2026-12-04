@@ -94,7 +94,6 @@ class J2xmlControllerUsers extends JControllerLegacy
 		}
 		// Save the posted data in the session.
 		$app->setUserState('com_j2xml.export.data', $data);
-		JLog::add(new JLogEntry('setUserState(\'com_j2xml.export.data\'): ' . print_r($data, true), JLog::DEBUG, 'com_j2xml'));
 
 		$this->input->set('view', 'users');
 		parent::display();

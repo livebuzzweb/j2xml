@@ -137,7 +137,6 @@ class J2xmlModelSend extends JModelForm
 
 		// Check the session for previously entered form data.
 		$data   = JFactory::getApplication()->getUserState('com_j2xml.send.data', array());
-		JLog::add(new JLogEntry('getUserState(\'com_j2xml.send.data\'): ' . print_r($data, true), JLog::DEBUG, 'com_j2xml'));
 		$jform  = array();
 		foreach($data as $k => $v)
 		{
@@ -146,7 +145,6 @@ class J2xmlModelSend extends JModelForm
 
 		$params = JComponentHelper::getParams('com_j2xml');
 		$data   = array_merge($params->toArray(), $jform);
-		JLog::add(new JLogEntry('data: ' . print_r($data, true), JLog::DEBUG, 'com_j2xml'));
 
 		$this->preprocessData($this->_context, $data);
 

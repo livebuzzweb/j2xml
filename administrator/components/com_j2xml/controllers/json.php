@@ -79,7 +79,6 @@ class J2xmlControllerJson extends JControllerLegacy
 		$data   = $app->input->post->getArray();
 		// Save the posted data in the session.
 		$app->setUserState('com_j2xml.send.data', $data);
-		JLog::add(new JLogEntry('setUserState(\'com_j2xml.send.data\'): ' . print_r($data, true), JLog::DEBUG, 'com_j2xml'));
 
 		$cid    = (array) $this->input->get('cid', array(0), 'array');
 

@@ -71,6 +71,7 @@ EOL
 		<?php echo JHtml::_($ui . '.addTab', 'j2xmlUsers', $name, Text::_($label)); ?>
 
 		<?php foreach ($this->form->getFieldset($name) as $field) : ?>
+			<?php if ($field->fieldname === 'confirm_user_export') continue; ?>
 			<?php
 				$dataShowOn = '';
 				$groupClass = $field->type === 'Spacer' ? ' field-spacer' : '';
@@ -109,4 +110,7 @@ EOL
 			onclick="this.form.submit();window.top.setTimeout('window.parent.jQuery(\'#j2xmlExportModal\').modal(\'hide\')', 700);">
 		<?php endif; **/ ?>
 	</button>
+	<?php echo JHtml::_('form.token'); ?>
+	<p><label><input type="checkbox" name="jform[confirm_user_export]" value="1">
+		<?php echo JText::_('COM_J2XML_CONFIRM_USER_EXPORT'); ?></label></p>
 </form>

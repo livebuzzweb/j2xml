@@ -57,14 +57,6 @@ class plgSystemJ2xml extends JPlugin
 	{
 		parent::__construct($subject, $config);
 
-		$cparams = JComponentHelper::getParams('com_j2xml');
-		if ($this->params->get('debug', $cparams->get('debug', false)) || defined('JDEBUG') && JDEBUG)
-		{
-			JLog::addLogger(
-				array('text_file' => $this->params->get('log', 'eshiol.log.php'), 'extension' => 'plg_system_j2xml_file'),
-				JLog::ALL,
-				array('plg_system_j2xml'));
-		}
 		if (PHP_SAPI == 'cli')
 		{
 			JLog::addLogger(
@@ -123,7 +115,6 @@ class plgSystemJ2xml extends JPlugin
 			->select($db->quoteName('enabled'))
 			->from($db->quoteName('#__extensions'))
 			->where($db->quoteName('name') . ' = ' . $db->quote('com_j2xml'));
-		JLog::add(new JLogEntry($query, JLog::DEBUG, 'plg_system_j2xml'));
 		$is_enabled = $db->setQuery($query)->loadResult();
 		if (!$is_enabled)
 		{
@@ -138,6 +129,11 @@ class plgSystemJ2xml extends JPlugin
 	 */
 	public function onAfterDispatch()
 	{
+		if (!JFactory::getUser()->authorise('core.admin'))
+		{
+			return;
+		}
+
 		JLog::add(new JLogEntry(__METHOD__, JLog::DEBUG, 'plg_system_j2xml'));
 
 		if ($this->app->input->get('format') == 'xmlrpc')
@@ -175,7 +171,6 @@ class plgSystemJ2xml extends JPlugin
 			->select($db->quoteName('enabled'))
 			->from('#__extensions')
 			->where($db->quoteName('name') . ' = ' . $db->quote('com_j2xml'));
-		JLog::add(new JLogEntry($query, JLog::DEBUG, 'plg_system_j2xml'));
 
 		$is_enabled = $db->setQuery($query)->loadResult();
 		if (!$is_enabled)
@@ -275,42 +270,6 @@ class plgSystemJ2xml extends JPlugin
 
 				$bar->appendButton('Custom', $dHtml, 'download');
 
-				if ($version->isCompatible('3.9'))
-				{
-					$lib_xmlrpc = 'eshiol/phpxmlrpc';
-				}
-				else
-				{
-					$lib_xmlrpc = 'phpxmlrpc';
-				}
-
-				$query = $db->getQuery(true)
-					->select($db->quoteName('extension_id'))
-					->from($db->quoteName('#__extensions'))
-					->where($db->quoteName('type') . ' = ' . $db->quote('library'))
-					->where($db->quoteName('element') . ' = ' . $db->quote($lib_xmlrpc));
-				JLog::add(new JLogEntry($query, JLog::DEBUG, 'plg_system_j2xml'));
-
-				if ($db->setQuery($query)->loadResult() && JLibraryHelper::isEnabled($lib_xmlrpc))
-				{
-					JText::script('LIB_J2XML_ERROR_UNKNOWN');
-
-					$layout->addIncludePath(JPATH_PLUGINS . '/system/j2xml/layout');
-					$selector = 'j2xmlSend';
-					$dHtml	= $layout->render(
-						array(
-							'selector'       => $selector,
-							'icon'	         => $iconSend,
-							'text'	         => JText::_('PLG_SYSTEM_J2XML_BUTTON_SEND'),
-							'title'	         => JText::_('PLG_SYSTEM_J2XML_SEND_' . strtoupper($contentType)),
-							'class'	         => $buttonClass,
-							'doTask'         => JRoute::_('index.php?option=com_j2xml&amp;view=send&amp;layout=' . $contentType . '&amp;format=html&amp;tmpl=component'),
-							'ok'	         => JText::_('PLG_SYSTEM_J2XML_BUTTON_SEND'),
-							'onclick'        => 'var cids=new Array();jQuery(\'input:checkbox[name=\\\'cid\[\]\\\']:checked\').each( function(){cids.push(jQuery(this).val());});jQuery(\'#' . $selector . 'Modal iframe\').contents().find(\'#jform_cid\').val(cids);',
-							'formValidation' => true
-						));
-					$bar->appendButton('Custom', $dHtml, 'send');
-				}
 			}
 		}
 

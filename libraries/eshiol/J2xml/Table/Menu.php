@@ -85,7 +85,6 @@ class Menu extends \eshiol\J2XML\Table\Table
 	{
 		\JLog::add(new \JLogEntry(__METHOD__, \JLog::DEBUG, 'lib_j2xml'));
 		\JLog::add(new \JLogEntry('id: ' . $id, \JLog::DEBUG, 'lib_j2xml'));
-		\JLog::add(new \JLogEntry('options: ' . print_r($options, true), \JLog::DEBUG, 'lib_j2xml'));
 
 		$db = \JFactory::getDbo();
 		$item = new Menu($db);
@@ -134,7 +133,6 @@ class Menu extends \eshiol\J2XML\Table\Table
 			->where($db->quoteName('menutype') . ' = ' . $db->quote($item->menutype))
 			->where($db->quoteName('parent_id') . ' = ' . $id)
 			->order($db->quoteName('lft'));
-		\JLog::add(new \JLogEntry($query, \JLog::DEBUG, 'lib_j2xml'));
 		$ids_menu = $db->setQuery($query)->loadColumn();
 
 		foreach ($ids_menu as $id_menu)
@@ -169,7 +167,6 @@ class Menu extends \eshiol\J2XML\Table\Table
 			)))
 				->from($db->quoteName('#__menu'))
 				->where($db->quoteName('path') . ' = ' . $db->quote($data['path']));
-			\JLog::add(new \JLogEntry($query, \JLog::DEBUG, 'lib_j2xml'));
 			$db->setQuery($query);
 			$menu = $db->loadObject();
 
@@ -195,7 +192,6 @@ class Menu extends \eshiol\J2XML\Table\Table
 						->from($db->quoteName('#__extensions'))
 						->where($db->quoteName('type') . ' = ' . $db->quote('component'))
 						->where($db->quoteName('element') . ' = ' . $db->quote($data['component_id']));
-					\JLog::add(new \JLogEntry($query, \JLog::DEBUG, 'lib_j2xml'));
 					$component = $db->setQuery($query)->loadResult();
 
 					if (!$component)
@@ -249,7 +245,6 @@ class Menu extends \eshiol\J2XML\Table\Table
 									->from($db->quoteName('#__extensions'))
 									->where($db->quoteName('type') . ' = ' . $db->quote('component'))
 									->where($db->quoteName('element') . ' = ' . $db->quote($args['option']));
-								\JLog::add(new \JLogEntry($query, \JLog::DEBUG, 'lib_j2xml'));
 								$component = $db->setQuery($query)->loadResult();
 								if (!$component)
 								{

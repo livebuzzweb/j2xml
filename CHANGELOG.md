@@ -3,6 +3,22 @@
 This changelog records the LiveBuzz changes made to this copy of J2XML. Earlier
 upstream release history is not included in this repository.
 
+## 3.10.233-beta4-livebuzz
+
+- Restricted administrator migrations to Joomla Super Users and added server-side
+  checks for export requests. User exports now require acknowledgement of a
+  personal-data warning and omit password hashes and MFA data.
+- Replaced persistent debug switches with session diagnostics that require
+  acknowledgement and expire after 15 minutes. Removed sensitive debug dumps.
+- Restricted image transfers to approved raster files under the configured Joomla
+  image directory. Added size limits and protected existing files from accidental
+  overwrite.
+- Bounded XML and gzip uploads and removed the legacy network migration routes.
+  The package now supports administrator file upload and download, ships without
+  the XML-RPC library, and disables the legacy Basic Auth plugin on upgrade.
+- Changed user imports to omit migrated credentials and protect existing Super
+  User accounts. New accounts require a password reset.
+
 ## 3.10.233-beta3-livebuzz
 
 - Fixed exports of custom modules containing images. When image export is

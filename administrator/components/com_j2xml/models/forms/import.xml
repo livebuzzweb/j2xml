@@ -95,7 +95,7 @@
 		<field
 			name="import_users"
 			type="list"
-			default="1"
+			default="0"
 			label="COM_J2XML_CONFIG_USERS_LABEL"
 			description="COM_J2XML_CONFIG_IMPORT_USERS_DESC">
 			<option value="0">JNO</option>

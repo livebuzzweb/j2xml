@@ -20,21 +20,36 @@ defined('_JEXEC') or die();
 
 //JLoader::registerNamespace('eshiol\\j2xml', JPATH_LIBRARIES);
 
-$params = JComponentHelper::getParams('com_j2xml');
-if ($params->get('debug', 0))
+$app = JFactory::getApplication();
+if (!JFactory::getUser()->authorise('core.admin'))
 {
-	ini_set('display_errors', 'On');
-	error_reporting(E_ALL | E_STRICT);
+	throw new RuntimeException(JText::_('JERROR_ALERTNOAUTHOR'), 403);
 }
 
 JLoader::import('joomla.log.log');
-if ($params->get('debug') || defined('JDEBUG') && JDEBUG)
+
+if ($app->input->getCmd('task') === 'diagnostics')
+{
+	if (!JSession::checkToken('post'))
+	{
+		throw new RuntimeException(JText::_('JINVALID_TOKEN'), 403);
+	}
+
+	$enabled = $app->input->post->getInt('diagnostics_acknowledged') === 1;
+	$app->getSession()->set('com_j2xml.diagnostics_until', $enabled ? time() + 900 : 0);
+	$app->redirect(JRoute::_('index.php?option=com_j2xml&view=import', false));
+	return;
+}
+
+if ((int) $app->getSession()->get('com_j2xml.diagnostics_until', 0) > time())
 {
 	JLog::addLogger(
-		array('text_file' => $params->get('log', 'eshiol.log.php'),	'extension' => 'com_j2xml_file'),
-		JLog::DEBUG | JLog::ERROR,
-		array('lib_j2xml', 'com_j2xml'));
+		array('text_file' => 'j2xml-diagnostics.php'),
+		JLog::DEBUG,
+		array('com_j2xml_diagnostics'));
 }
+JLog::add('Administrator component opened.', JLog::DEBUG, 'com_j2xml_diagnostics');
+
 JLog::addLogger(
 	array('logger' => 'messagequeue', 'extension' => 'com_j2xml'),
 	JLog::ALL & ~JLog::DEBUG,
@@ -55,6 +70,11 @@ $lang->load('lib_j2xml', JPATH_SITE, null, false, false) || $lang->load('lib_j2x
 $lang->load('lib_j2xml', JPATH_SITE, null, true) || $lang->load('lib_j2xml', JPATH_ADMINISTRATOR, null, true);
 
 $jinput = JFactory::getApplication()->input;
+if (($jinput->getCmd('format') === 'json' && $jinput->getCmd('task') !== 'import.ajax_upload') ||
+	$jinput->getCmd('view') === 'send')
+{
+	throw new RuntimeException(JText::_('COM_J2XML_REMOTE_DISABLED'), 403);
+}
 $controllerClass = 'J2xmlController';
 $task = $jinput->getCmd('task', '');
 

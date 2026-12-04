@@ -53,7 +53,6 @@ class Menutype extends \eshiol\J2XML\Table\Table
 	{
 		\JLog::add(new \JLogEntry(__METHOD__, \JLog::DEBUG, 'lib_j2xml'));
 		\JLog::add(new \JLogEntry('id: ' . $id, \JLog::DEBUG, 'lib_j2xml'));
-		\JLog::add(new \JLogEntry('options: ' . print_r($options, true), \JLog::DEBUG, 'lib_j2xml'));
 
 		$db = \JFactory::getDbo();
 		$item = new Menutype($db);
@@ -73,7 +72,6 @@ class Menutype extends \eshiol\J2XML\Table\Table
 			->select($db->qn('params'))
 			->from($db->qn('#__modules'))
 			->where($db->qn('module') . ' = ' . $db->q('mod_menu'));
-		\JLog::add(new \JLogEntry($query, \JLog::DEBUG, 'lib_j2xml'));
 		$modules = $db->setQuery($query)->loadObjectList();
 
 		foreach ($modules as $module)
@@ -101,7 +99,6 @@ class Menutype extends \eshiol\J2XML\Table\Table
 			                                       // ->order($db->qn('level')) //
 			                                       // export all levels
 		order($db->qn('lft'));
-		\JLog::add(new \JLogEntry($query, \JLog::DEBUG, 'lib_j2xml'));
 		$ids_menu = $db->setQuery($query)->loadColumn();
 
 		foreach ($ids_menu as $id_menu)
@@ -136,7 +133,6 @@ class Menutype extends \eshiol\J2XML\Table\Table
 			)))
 				->from($db->qn('#__menu_types'))
 				->where($db->qn('menutype') . '=' . $db->q($data['menutype']));
-			\JLog::add(new \JLogEntry($query, \JLog::DEBUG, 'lib_j2xml'));
 			$menutype = $db->setQuery($query)->loadResult();
 
 			if (!$menutype || ($import_menus == 2))
